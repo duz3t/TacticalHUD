@@ -71,9 +71,8 @@ public class MainActivity : Activity
         if (Build.VERSION.SdkInt >= BuildVersionCodes.M &&
             !Settings.CanDrawOverlays(this))
         {
-            var intent = new Intent(
-                Settings.ActionManageOverlayPermission,
-                Uri.Parse("package:" + PackageName));
+            var intent = new Intent(Settings.ActionManageOverlayPermission);
+            intent.SetData(Android.Net.Uri.Parse("package:" + PackageName));
             StartActivityForResult(intent, OverlayRequest);
             return;
         }
@@ -354,8 +353,8 @@ public sealed class RadarOverlayView : View
         paint.SetStyle(Paint.Style.Fill);
         paint.Color = new Color(color);
         paint.TextSize = size;
-        paint.Typeface = bold ? Typeface.Create("sans-serif", TypefaceStyle.Bold)
-                              : Typeface.Create("sans-serif", TypefaceStyle.Normal);
+        paint.SetTypeface(bold ? Typeface.Create("sans-serif", TypefaceStyle.Bold)
+                               : Typeface.Create("sans-serif", TypefaceStyle.Normal));
         paint.TextAlign = Paint.Align.Left;
 
         if (text == "TACTICAL RADAR" || text == "SIM" ||
@@ -384,16 +383,16 @@ public sealed class RadarOverlayView : View
             case MotionEventActions.Down:
                 downX = x;
                 downY = y;
-                lastRawX = e.GetRawX();
-                lastRawY = e.GetRawY();
+                lastRawX = e.GetRawX(0);
+                lastRawY = e.GetRawY(0);
                 dragging = y < 52*d;
                 return true;
 
             case MotionEventActions.Move:
                 if (dragging)
                 {
-                    float rawX = e.GetRawX();
-                    float rawY = e.GetRawY();
+                    float rawX = e.GetRawX(0);
+                    float rawY = e.GetRawY(0);
                     moveWindow(rawX - lastRawX, rawY - lastRawY);
                     lastRawX = rawX;
                     lastRawY = rawY;
